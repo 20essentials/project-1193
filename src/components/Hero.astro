@@ -1,0 +1,56 @@
+---
+import { baseUrl } from '@/utils/functions';
+const logo = baseUrl('/assets/css-logo.svg');
+const arrayOfImages = Array.from({ length: 9 }, (_, i) =>
+  baseUrl(`/assets/f${i + 1}.avif`)
+);
+---
+
+<section class='am-hero'>
+  {arrayOfImages.map(src => <img src={src} class='am-img' />)}
+</section>
+
+<script>
+  import { $, $$ } from '@/utils/functions';
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const $allImg = $$('.am-img');
+  const $amHero = $('.am-hero ') as HTMLElement;
+  gsap.to($amHero, {
+    scale: 5,
+    scrollTrigger: {
+      scrub: true,
+      onUpdate: self => {
+        const zeroTo1 = self.progress;
+        const zeroTo100 = zeroTo1 * 100;
+        $allImg.forEach(el =>
+          el.style.setProperty('--position', `${zeroTo100}%`)
+        );
+      }
+    }
+  });
+</script>
+
+<style>
+  .am-hero {
+    height: 100vh;
+    position: fixed;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, calc((100vh - 2vmax - 2 * 1vmax) / 3));
+    padding: 1vmax;
+    gap: 1vmax;
+
+    .am-img {
+      position: relative;
+      display: block;
+      object-fit: cover;
+      object-position: var(--position, 0%) var(--position, 0%);
+      width: 100%;
+      height: 100%;
+      border-radius: 0.8vmax;
+    }
+  }
+</style>
